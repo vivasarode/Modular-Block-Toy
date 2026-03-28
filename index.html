@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CubixLogic</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <rect x="1" y="1" width="20" height="20" rx="4" stroke="#3b82f6" stroke-width="1.5"/>
+          <rect x="5" y="5" width="5" height="5" rx="1" fill="#3b82f6" opacity="0.8"/>
+          <rect x="12" y="5" width="5" height="5" rx="1" fill="#9333ea" opacity="0.8"/>
+          <rect x="5" y="12" width="5" height="5" rx="1" fill="#10b981" opacity="0.8"/>
+          <rect x="12" y="12" width="5" height="5" rx="1" fill="#f472b6" opacity="0.8"/>
+        </svg>
+        CubixLogic
+      </div>
+      <div class="app-subtitle">Build circuits, explore missions, learn STEM.</div>
+    </div>
+    <div class="mode-btns">
+      <button id="btn-sandbox" class="mode-btn active">Sandbox</button>
+      <button id="btn-puzzle" class="mode-btn">Puzzle Mode</button>
+    </div>
+    <div id="mission-display" class="mission-display hidden"></div>
+    <div class="esp-badge">Student Lab</div>
+  </header>
+
+  <main>
+    <!-- LEFT: Inventory -->
+    <aside id="inventory">
+      <div class="inv-title">
+        <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" stroke="#00d4ff" stroke-width="1.2" fill="none"/><circle cx="6" cy="6" r="2" fill="#00d4ff"/></svg>
+        INVENTORY
+      </div>
+      <div id="cube-list"></div>
+      <div class="inv-hint">Drag blocks onto<br/>the docking slots</div>
+    </aside>
+
+    <!-- CENTER: Board -->
+    <section id="board">
+      <svg id="circuit-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <div class="board-hero">
+        <div class="hero-title">Student Lab</div>
+        <div class="hero-copy">Drag components from the inventory onto the matching slots to build your circuit. Use Puzzle Mode to try guided missions and complete STEM challenges.</div>
+      </div>
+
+      <!-- 3×2 MODULE GRID -->
+      <div id="module-grid">
+
+        <!-- COLUMN 1: Ultrasonic (top) + OLED (bottom) -->
+        <div class="grid-col" id="col-0">
+          <div class="module-slot" id="slot-ultrasonic" data-cube="ultrasonic">
+            <div class="slot-header">
+              <span class="slot-dot" style="background:#00d4ff"></span>
+              Ultrasonic Sensor
+            </div>
+            <div class="slot-body">
+              <div class="comp-visual" id="vis-ultrasonic">
+                <!-- SVG: HC-SR04 ultrasonic sensor -->
+                <svg viewBox="0 0 110 70" width="110" height="70">
+                  <rect x="2" y="8" width="106" height="54" rx="4" fill="#1d3b23" stroke="#00d4ff" stroke-width="1.2"/>
+                  <!-- PCB traces -->
+                  <line x1="10" y1="20" x2="100" y2="20" stroke="#00d4ff" stroke-width="0.4" opacity="0.3"/>
+                  <line x1="10" y1="50" x2="100" y2="50" stroke="#00d4ff" stroke-width="0.4" opacity="0.3"/>
+                  <!-- Left transducer -->
+                  <circle cx="28" cy="35" r="13" fill="#0a1a0a" stroke="#00d4ff" stroke-width="1.5"/>
+                  <circle cx="28" cy="35" r="9" fill="#0d200d" stroke="#00d4ff" stroke-width="1"/>
+                  <circle cx="28" cy="35" r="5" fill="#00d4ff" opacity="0.25"/>
+                  <circle cx="28" cy="35" r="2" fill="#00d4ff" opacity="0.7"/>
+                  <!-- Right transducer -->
+                  <circle cx="82" cy="35" r="13" fill="#0a1a0a" stroke="#00d4ff" stroke-width="1.5"/>
+                  <circle cx="82" cy="35" r="9" fill="#0d200d" stroke="#00d4ff" stroke-width="1"/>
+                  <circle cx="82" cy="35" r="5" fill="#00d4ff" opacity="0.25"/>
+                  <circle cx="82" cy="35" r="2" fill="#00d4ff" opacity="0.7"/>
+                  <!-- Pins bottom -->
+                  <rect x="18" y="60" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="28" y="60" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="38" y="60" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="48" y="60" width="4" height="8" rx="1" fill="#aaa"/>
+                  <text x="18" y="58" font-size="4" fill="#64748b">VCC</text>
+                  <text x="27" y="58" font-size="4" fill="#64748b">TRIG</text>
+                  <text x="37" y="58" font-size="4" fill="#64748b">ECHO</text>
+                  <text x="48" y="58" font-size="4" fill="#64748b">GND</text>
+                  <!-- Label -->
+                  <text x="55" y="36" font-size="6" fill="#00d4ff" text-anchor="middle" font-family="monospace">HC-SR04</text>
+                  <!-- Pulse animation rings -->
+                  <circle cx="28" cy="35" r="13" fill="none" stroke="#00d4ff" stroke-width="0.8" opacity="0" class="pulse-ring"/>
+                  <circle cx="82" cy="35" r="13" fill="none" stroke="#00d4ff" stroke-width="0.8" opacity="0" class="pulse-ring"/>
+                </svg>
+              </div>
+              <div class="slot-status" id="status-ultrasonic">Empty — drag here</div>
+            </div>
+            <div class="slot-magnets">
+              <div class="magnet vcc" title="VCC +5V"><span>VCC</span></div>
+              <div class="magnet gnd" title="GND"><span>GND</span></div>
+            </div>
+          </div>
+
+          <!-- AND GATE between Ultrasonic & OLED -->
+          <div class="gate-connector" id="gate-and">
+            <div class="gate-wire left"></div>
+            <div class="gate-body and-gate">
+              <svg viewBox="0 0 48 32" width="48" height="32">
+                <path d="M4,4 L24,4 Q44,4 44,16 Q44,28 24,28 L4,28 Z" fill="#0a1a2a" stroke="#00d4ff" stroke-width="1.5"/>
+                <line x1="0" y1="10" x2="4" y2="10" stroke="#00d4ff" stroke-width="1.2"/>
+                <line x1="0" y1="22" x2="4" y2="22" stroke="#00d4ff" stroke-width="1.2"/>
+                <line x1="44" y1="16" x2="48" y2="16" stroke="#00d4ff" stroke-width="1.2"/>
+                <text x="14" y="19" font-size="7" fill="#00d4ff" font-family="monospace" font-weight="bold">&amp;</text>
+              </svg>
+              <div class="gate-label">AND</div>
+              <div class="gate-ui">
+                <div class="gate-inputs">
+                  <button class="gate-switch" data-gate="and" data-input="a">A: 0</button>
+                  <button class="gate-switch" data-gate="and" data-input="b">B: 0</button>
+                </div>
+                <div class="gate-output">
+                  <span class="gate-led" id="gate-and-led" title="Output"></span>
+                  <span class="gate-output-label">OUT</span>
+                </div>
+              </div>
+            </div>
+            <div class="gate-wire right"></div>
+          </div>
+
+          <div class="module-slot" id="slot-oled" data-cube="oled">
+            <div class="slot-header">
+              <span class="slot-dot" style="background:#7c3aed"></span>
+              OLED Display
+            </div>
+            <div class="slot-body">
+              <div class="comp-visual" id="vis-oled">
+                <svg viewBox="0 0 110 70" width="110" height="70">
+                  <rect x="2" y="2" width="106" height="66" rx="4" fill="#0f172a" stroke="#7c3aed" stroke-width="1.2"/>
+                  <!-- Screen bezel -->
+                  <rect x="8" y="8" width="94" height="46" rx="3" fill="#000" stroke="#333" stroke-width="1"/>
+                  <!-- Screen content area -->
+                  <rect x="10" y="10" width="90" height="42" rx="2" fill="#050510"/>
+                  <!-- Pixel grid lines -->
+                  <line x1="10" y1="22" x2="100" y2="22" stroke="#7c3aed" stroke-width="0.3" opacity="0.4"/>
+                  <line x1="10" y1="34" x2="100" y2="34" stroke="#7c3aed" stroke-width="0.3" opacity="0.4"/>
+                  <line x1="10" y1="46" x2="100" y2="46" stroke="#7c3aed" stroke-width="0.3" opacity="0.4"/>
+                  <!-- Display text placeholder -->
+                  <text x="55" y="20" font-size="5" fill="#7c3aed" text-anchor="middle" font-family="monospace" opacity="0.6">SSD1306</text>
+                  <text x="55" y="32" font-size="8" fill="#00ff88" text-anchor="middle" font-family="monospace" id="oled-svg-text">-- cm</text>
+                  <text x="55" y="44" font-size="4" fill="#7c3aed" text-anchor="middle" font-family="monospace" opacity="0.5">128×64 OLED</text>
+                  <!-- Pins -->
+                  <rect x="20" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="30" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="40" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="50" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <text x="19" y="57" font-size="4" fill="#64748b">GND</text>
+                  <text x="29" y="57" font-size="4" fill="#64748b">VCC</text>
+                  <text x="40" y="57" font-size="4" fill="#64748b">SCL</text>
+                  <text x="50" y="57" font-size="4" fill="#64748b">SDA</text>
+                </svg>
+              </div>
+              <div class="slot-status" id="status-oled">Empty — drag here</div>
+            </div>
+            <div class="slot-magnets">
+              <div class="magnet vcc" title="VCC 3.3V"><span>VCC</span></div>
+              <div class="magnet gnd" title="GND"><span>GND</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 2: Touch (top) + Buzzer (bottom) -->
+        <div class="grid-col" id="col-1">
+          <div class="module-slot" id="slot-touch" data-cube="touch">
+            <div class="slot-header">
+              <span class="slot-dot" style="background:#ff6b35"></span>
+              Touch Sensor
+            </div>
+            <div class="slot-body">
+              <div class="comp-visual" id="vis-touch">
+                <svg viewBox="0 0 110 70" width="110" height="70">
+                  <rect x="2" y="2" width="106" height="66" rx="4" fill="#2d1d12" stroke="#ff6b35" stroke-width="1.2"/>
+                  <!-- TTP223 chip -->
+                  <rect x="30" y="15" width="50" height="30" rx="3" fill="#0a0a0a" stroke="#ff6b35" stroke-width="1"/>
+                  <!-- Chip pins left -->
+                  <rect x="22" y="20" width="8" height="3" rx="1" fill="#888"/>
+                  <rect x="22" y="27" width="8" height="3" rx="1" fill="#888"/>
+                  <rect x="22" y="34" width="8" height="3" rx="1" fill="#888"/>
+                  <!-- Chip pins right -->
+                  <rect x="80" y="20" width="8" height="3" rx="1" fill="#888"/>
+                  <rect x="80" y="27" width="8" height="3" rx="1" fill="#888"/>
+                  <rect x="80" y="34" width="8" height="3" rx="1" fill="#888"/>
+                  <text x="55" y="28" font-size="6" fill="#ff6b35" text-anchor="middle" font-family="monospace">TTP223</text>
+                  <text x="55" y="37" font-size="4" fill="#ff6b35" text-anchor="middle" font-family="monospace" opacity="0.6">TOUCH IC</text>
+                  <!-- Touch pad -->
+                  <rect x="15" y="50" width="80" height="12" rx="3" fill="#1a0a00" stroke="#ff6b35" stroke-width="0.8" stroke-dasharray="3,2"/>
+                  <text x="55" y="59" font-size="5" fill="#ff6b35" text-anchor="middle" font-family="monospace">TOUCH PAD</text>
+                  <!-- LED indicator -->
+                  <circle cx="95" cy="20" r="5" fill="#1a0a00" stroke="#ff6b35" stroke-width="1" id="touch-led-svg"/>
+                  <text x="95" y="33" font-size="4" fill="#64748b" text-anchor="middle">LED</text>
+                  <!-- Pins -->
+                  <rect x="20" y="62" width="4" height="6" rx="1" fill="#aaa"/>
+                  <rect x="30" y="62" width="4" height="6" rx="1" fill="#aaa"/>
+                  <rect x="40" y="62" width="4" height="6" rx="1" fill="#aaa"/>
+                  <text x="19" y="61" font-size="4" fill="#64748b">VCC</text>
+                  <text x="30" y="61" font-size="4" fill="#64748b">I/O</text>
+                  <text x="40" y="61" font-size="4" fill="#64748b">GND</text>
+                </svg>
+              </div>
+              <div class="slot-status" id="status-touch">Empty — drag here</div>
+            </div>
+            <div class="slot-magnets">
+              <div class="magnet vcc" title="VCC +3.3V"><span>VCC</span></div>
+              <div class="magnet gnd" title="GND"><span>GND</span></div>
+            </div>
+          </div>
+
+          <!-- OR GATE between Touch & Buzzer -->
+          <div class="gate-connector" id="gate-or">
+            <div class="gate-wire left"></div>
+            <div class="gate-body or-gate">
+              <svg viewBox="0 0 48 32" width="48" height="32">
+                <path d="M4,4 Q14,4 24,4 Q44,4 44,16 Q44,28 24,28 Q14,28 4,28 Q12,16 4,4 Z" fill="#0a1a0a" stroke="#ff6b35" stroke-width="1.5"/>
+                <line x1="0" y1="10" x2="6" y2="10" stroke="#ff6b35" stroke-width="1.2"/>
+                <line x1="0" y1="22" x2="6" y2="22" stroke="#ff6b35" stroke-width="1.2"/>
+                <line x1="44" y1="16" x2="48" y2="16" stroke="#ff6b35" stroke-width="1.2"/>
+                <text x="16" y="19" font-size="7" fill="#ff6b35" font-family="monospace" font-weight="bold">≥1</text>
+              </svg>
+              <div class="gate-label" style="color:#ff6b35">OR</div>
+              <div class="gate-ui">
+                <div class="gate-inputs">
+                  <button class="gate-switch" data-gate="or" data-input="a">A: 0</button>
+                  <button class="gate-switch" data-gate="or" data-input="b">B: 0</button>
+                </div>
+                <div class="gate-output">
+                  <span class="gate-led" id="gate-or-led" title="Output"></span>
+                  <span class="gate-output-label">OUT</span>
+                </div>
+              </div>
+            </div>
+            <div class="gate-wire right" style="background:linear-gradient(90deg,#ff6b3544,#ff6b35)"></div>
+          </div>
+
+          <div class="module-slot" id="slot-buzzer" data-cube="buzzer">
+            <div class="slot-header">
+              <span class="slot-dot" style="background:#ffd700"></span>
+              Buzzer
+            </div>
+            <div class="slot-body">
+              <div class="comp-visual" id="vis-buzzer">
+                <svg viewBox="0 0 110 70" width="110" height="70">
+                  <rect x="2" y="2" width="106" height="66" rx="4" fill="#231c10" stroke="#ffd700" stroke-width="1.2"/>
+                  <!-- Buzzer body -->
+                  <circle cx="55" cy="32" r="24" fill="#0a0a00" stroke="#ffd700" stroke-width="1.5"/>
+                  <circle cx="55" cy="32" r="18" fill="#111100" stroke="#ffd700" stroke-width="0.8" opacity="0.6"/>
+                  <circle cx="55" cy="32" r="12" fill="#1a1500" stroke="#ffd700" stroke-width="0.8" opacity="0.4"/>
+                  <circle cx="55" cy="32" r="6" fill="#ffd700" opacity="0.3" id="buzzer-core-svg"/>
+                  <circle cx="55" cy="32" r="3" fill="#ffd700" opacity="0.7"/>
+                  <!-- Sound waves -->
+                  <path d="M82,20 Q90,32 82,44" fill="none" stroke="#ffd700" stroke-width="1.2" opacity="0.5" id="bwave1"/>
+                  <path d="M88,14 Q100,32 88,50" fill="none" stroke="#ffd700" stroke-width="1" opacity="0.3" id="bwave2"/>
+                  <!-- Pins -->
+                  <rect x="30" y="58" width="4" height="10" rx="1" fill="#aaa"/>
+                  <rect x="42" y="58" width="4" height="10" rx="1" fill="#aaa"/>
+                  <text x="29" y="57" font-size="4" fill="#64748b">+</text>
+                  <text x="42" y="57" font-size="4" fill="#64748b">-</text>
+                  <text x="55" y="68" font-size="4" fill="#ffd700" text-anchor="middle" font-family="monospace">PIEZO</text>
+                </svg>
+              </div>
+              <div class="slot-status" id="status-buzzer">Empty — drag here</div>
+            </div>
+            <div class="slot-magnets">
+              <div class="magnet vcc" title="VCC +5V"><span>VCC</span></div>
+              <div class="magnet gnd" title="GND"><span>GND</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3: LDR+LED (top) + BT Speaker (bottom) -->
+        <div class="grid-col" id="col-2">
+          <div class="module-slot" id="slot-ldr_led" data-cube="ldr_led">
+            <div class="slot-header">
+              <span class="slot-dot" style="background:#00ff88"></span>
+              LDR + LED
+            </div>
+            <div class="slot-body">
+              <div class="comp-visual" id="vis-ldr_led">
+                <svg viewBox="0 0 110 70" width="110" height="70">
+                  <rect x="2" y="2" width="106" height="66" rx="4" fill="#16382a" stroke="#00ff88" stroke-width="1.2"/>
+                  <!-- LDR component -->
+                  <circle cx="30" cy="30" r="14" fill="#0a1a0a" stroke="#00ff88" stroke-width="1.2"/>
+                  <path d="M22,30 Q30,18 38,30 Q30,42 22,30 Z" fill="none" stroke="#00ff88" stroke-width="1" opacity="0.6"/>
+                  <circle cx="30" cy="30" r="5" fill="#00ff88" opacity="0.2"/>
+                  <text x="30" y="50" font-size="5" fill="#00ff88" text-anchor="middle" font-family="monospace">LDR</text>
+                  <!-- Light rays on LDR -->
+                  <line x1="30" y1="12" x2="30" y2="8" stroke="#ffd700" stroke-width="1" opacity="0.6"/>
+                  <line x1="38" y1="15" x2="41" y2="12" stroke="#ffd700" stroke-width="1" opacity="0.6"/>
+                  <line x1="42" y1="22" x2="46" y2="20" stroke="#ffd700" stroke-width="1" opacity="0.6"/>
+                  <!-- LED component -->
+                  <polygon points="72,18 86,30 72,42" fill="#001a0a" stroke="#00ff88" stroke-width="1.2"/>
+                  <line x1="86" y1="18" x2="86" y2="42" stroke="#00ff88" stroke-width="1.5"/>
+                  <line x1="86" y1="30" x2="96" y2="30" stroke="#00ff88" stroke-width="1.2"/>
+                  <line x1="72" y1="30" x2="62" y2="30" stroke="#00ff88" stroke-width="1.2"/>
+                  <!-- LED glow -->
+                  <circle cx="79" cy="30" r="10" fill="#00ff88" opacity="0.05" id="led-glow-svg"/>
+                  <line x1="90" y1="20" x2="94" y2="16" stroke="#00ff88" stroke-width="1" opacity="0.5" id="led-ray1"/>
+                  <line x1="92" y1="26" x2="97" y2="24" stroke="#00ff88" stroke-width="1" opacity="0.5" id="led-ray2"/>
+                  <text x="79" y="50" font-size="5" fill="#00ff88" text-anchor="middle" font-family="monospace">LED</text>
+                  <!-- Pins -->
+                  <rect x="20" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="30" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="40" y="58" width="4" height="8" rx="1" fill="#aaa"/>
+                  <text x="19" y="57" font-size="4" fill="#64748b">VCC</text>
+                  <text x="29" y="57" font-size="4" fill="#64748b">OUT</text>
+                  <text x="40" y="57" font-size="4" fill="#64748b">GND</text>
+                </svg>
+              </div>
+              <div class="slot-status" id="status-ldr_led">Empty — drag here</div>
+            </div>
+            <div class="slot-magnets">
+              <div class="magnet vcc" title="VCC +3.3V"><span>VCC</span></div>
+              <div class="magnet gnd" title="GND"><span>GND</span></div>
+            </div>
+          </div>
+
+          <!-- XOR GATE between LDR+LED & BT Speaker -->
+          <div class="gate-connector" id="gate-xor">
+            <div class="gate-wire left" style="background:linear-gradient(90deg,#00ff88,#00ff8844)"></div>
+            <div class="gate-body xor-gate">
+              <svg viewBox="0 0 52 32" width="52" height="32">
+                <path d="M4,4 Q14,4 24,4 Q44,4 44,16 Q44,28 24,28 Q14,28 4,28 Q12,16 4,4 Z" fill="#001a0a" stroke="#00ff88" stroke-width="1.5"/>
+                <!-- XOR extra curve -->
+                <path d="M1,4 Q9,16 1,28" fill="none" stroke="#00ff88" stroke-width="1.5"/>
+                <line x1="0" y1="10" x2="6" y2="10" stroke="#00ff88" stroke-width="1.2"/>
+                <line x1="0" y1="22" x2="6" y2="22" stroke="#00ff88" stroke-width="1.2"/>
+                <line x1="44" y1="16" x2="48" y2="16" stroke="#00ff88" stroke-width="1.2"/>
+                <text x="14" y="19" font-size="6" fill="#00ff88" font-family="monospace" font-weight="bold">=1</text>
+              </svg>
+              <div class="gate-label" style="color:#00ff88">XOR</div>
+              <div class="gate-ui">
+                <div class="gate-inputs">
+                  <button class="gate-switch" data-gate="xor" data-input="a">A: 0</button>
+                  <button class="gate-switch" data-gate="xor" data-input="b">B: 0</button>
+                </div>
+                <div class="gate-output">
+                  <span class="gate-led" id="gate-xor-led" title="Output"></span>
+                  <span class="gate-output-label">OUT</span>
+                </div>
+              </div>
+            </div>
+            <div class="gate-wire right" style="background:linear-gradient(90deg,#00ff8844,#00ff88)"></div>
+          </div>
+
+          <div class="module-slot" id="slot-bt_speaker" data-cube="bt_speaker">
+            <div class="slot-header">
+              <span class="slot-dot" style="background:#f472b6"></span>
+              BT Speaker
+            </div>
+            <div class="slot-body">
+              <div class="comp-visual" id="vis-bt_speaker">
+                <svg viewBox="0 0 110 70" width="110" height="70">
+                  <rect x="2" y="2" width="106" height="66" rx="4" fill="#241827" stroke="#f472b6" stroke-width="1.2"/>
+                  <!-- Speaker cone -->
+                  <circle cx="40" cy="35" r="22" fill="#0a000a" stroke="#f472b6" stroke-width="1.2"/>
+                  <circle cx="40" cy="35" r="16" fill="#110011" stroke="#f472b6" stroke-width="0.8" opacity="0.7"/>
+                  <circle cx="40" cy="35" r="10" fill="#1a001a" stroke="#f472b6" stroke-width="0.8" opacity="0.5"/>
+                  <circle cx="40" cy="35" r="5" fill="#f472b6" opacity="0.3"/>
+                  <circle cx="40" cy="35" r="2" fill="#f472b6" opacity="0.8"/>
+                  <!-- Bluetooth symbol -->
+                  <text x="80" y="28" font-size="18" fill="#f472b6" text-anchor="middle" font-family="serif" opacity="0.9">ᛒ</text>
+                  <!-- Sound waves -->
+                  <path d="M65,25 Q72,35 65,45" fill="none" stroke="#f472b6" stroke-width="1.2" opacity="0.6" id="spk-w1"/>
+                  <path d="M70,20 Q80,35 70,50" fill="none" stroke="#f472b6" stroke-width="1" opacity="0.4" id="spk-w2"/>
+                  <!-- Pins -->
+                  <rect x="20" y="60" width="4" height="8" rx="1" fill="#aaa"/>
+                  <rect x="30" y="60" width="4" height="8" rx="1" fill="#aaa"/>
+                  <text x="19" y="59" font-size="4" fill="#64748b">VCC</text>
+                  <text x="30" y="59" font-size="4" fill="#64748b">GND</text>
+                  <text x="55" y="68" font-size="4" fill="#f472b6" text-anchor="middle" font-family="monospace">BT 5.0</text>
+                </svg>
+              </div>
+              <div class="slot-status" id="status-bt_speaker">Empty — drag here</div>
+            </div>
+            <div class="slot-magnets">
+              <div class="magnet vcc" title="VCC +5V"><span>VCC</span></div>
+              <div class="magnet gnd" title="GND"><span>GND</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /module-grid -->
+
+      <!-- Simulation Panel -->
+      <div id="sim-panel"></div>
+
+      <div id="game-instructions" class="instructions-panel">
+        <div class="instructions-title">How to Play</div>
+        <div class="instructions-copy">Follow the steps below to complete each challenge and experiment with components in Sandbox mode.</div>
+        <ol class="instructions-list">
+          <li><strong>Pick a mode:</strong> use Sandbox to explore freely, or Puzzle Mode to select a mission.</li>
+          <li><strong>Select a mission:</strong> choose one of the cards in the Missions panel.</li>
+          <li><strong>Connect the correct components:</strong> drag the required modules from Inventory into their matching slots.</li>
+          <li><strong>Complete the mission:</strong> when the right cubes are placed, the system will mark the mission done.</li>
+          <li><strong>Try the missions:</strong>
+            <ul>
+              <li><strong>Distance Meter</strong> — Ultrasonic Sensor + OLED Display</li>
+              <li><strong>Smart Night-Light</strong> — LDR + LED</li>
+              <li><strong>Burglar Alarm</strong> — Ultrasonic Sensor + Buzzer</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+    </section>
+
+    <!-- Hardware Code Section -->
+    <section id="hardware-code">
+      <div class="code-header">
+        <div>
+          <h2>Hardware Code</h2>
+          <p>All hardware-related Arduino/ESP32 code for the Modular Toy Speaker project.</p>
+        </div>
+        <button id="toggle-code-btn" type="button" class="code-toggle-btn" aria-expanded="true">Hide Code</button>
+      </div>
+      <div class="code-block-wrapper">
+        <pre><code>
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include "BluetoothA2DPSink.h"
+
+// --- Pin Definitions ---
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
+
+#define TOUCH_PIN 14
+#define BUZZER_PIN 19
+
+#define LDR_PIN 34
+#define LED_PIN 2
+
+#define I2S_WS_PIN 26
+#define I2S_BCK_PIN 25
+#define I2S_DIN_PIN 27
+
+BluetoothA2DPSink a2dp_sink;
+
+// --- Timing Variables (Bina delay() ke kaam karne ke liye) ---
+unsigned long previousMillisSensor = 0;
+const long sensorInterval = 500; // Har 500ms me Ultrasonic aur OLED update hoga
+
+void setup() {
+  Serial.begin(115200);
+
+  // 1. PIN MODES
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(TOUCH_PIN, INPUT_PULLUP);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  // 2. INITIALIZE OLED
+  Wire.begin(21, 22);
+  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    Serial.println(F("OLED fail"));
+  } else {
+    Serial.println(F("OLED Success"));
+  }
+  
+  display.clearDisplay();
+  display.setTextColor(WHITE);
+  display.setTextSize(1);
+  display.setCursor(0,0);
+  display.print("Modular Toy BOOT");
+  display.display();
+
+  // 3. BLUETOOTH A2DP SETUP
+  i2s_pin_config_t my_pin_config = {
+      .bck_io_num = I2S_BCK_PIN,
+      .ws_io_num = I2S_WS_PIN,
+      .data_out_num = I2S_DIN_PIN,
+      .data_in_num = I2S_PIN_NO_CHANGE
+  };
+  a2dp_sink.set_pin_config(my_pin_config);
+  
+  a2dp_sink.start("ModularToySpeaker");
+  Serial.println("Bluetooth Audio Started");
+
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setCursor(0, 10);
+  display.print("BT Ready");
+  display.display();
+  delay(1000); // Setup me delay theek hai
+}
+
+void loop() {
+  unsigned long currentMillis = millis();
+
+  // ==========================================
+  // 1. ULTRASONIC & OLED LOGIC (Runs only twice a second)
+  // ==========================================
+  if (currentMillis - previousMillisSensor >= sensorInterval) {
+    previousMillisSensor = currentMillis;
+
+    long duration;
+    int distance;
+    
+    digitalWrite(TRIG_PIN, LOW);
+    delayMicroseconds(2);
+    digitalWrite(TRIG_PIN, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(TRIG_PIN, LOW);
+    
+    // Timeout kam kar diya hai (15ms max) taaki BT disconnect na ho
+    duration = pulseIn(ECHO_PIN, HIGH, 15000);
+
+    if (duration == 0) {
+      distance = 0;
+    } else {
+      distance = duration * 0.034 / 2;
+    }
+
+    // Sirf tabhi screen clear karein jab distance update karna ho
+    display.clearDisplay();
+    display.setTextSize(2);
+    display.setCursor(0, 10);
+    display.print("Dist: ");
+    display.print(distance);
+    display.print("cm");
+    display.display();
+  }
+
+  // ==========================================
+  // 2. TOUCH & BUZZER LOGIC (Runs continuously, very fast)
+  // ==========================================
+  int touchState = digitalRead(TOUCH_PIN);
+  if (touchState == LOW) {
+    digitalWrite(BUZZER_PIN, HIGH);
+  } else {
+    digitalWrite(BUZZER_PIN, LOW);
+  }
+
+  // ==========================================
+  // 3. LDR & LED LOGIC (Runs continuously, very fast)
+  // ==========================================
+  int ldrValue = analogRead(LDR_PIN);
+  if (ldrValue < 700) {
+    digitalWrite(LED_PIN, HIGH);
+  } else {
+    digitalWrite(LED_PIN, LOW);
+  }
+
+  // Halka sa delay taaki ESP32 ka internal Watchdog Timer (WDT) reset ho sake
+  // Ye Bluetooth stability ke liye bohot zaroori hai
+  delay(10);
+}
+      </code></pre>
+    </section>
+
+    <div id="hardware-code-compact" class="code-hidden-bar hidden">
+      Hardware code panel is hidden.
+      <button id="show-code-btn" type="button" class="code-toggle-btn">Show Code</button>
+    </div>
+
+    <!-- RIGHT: Puzzle Panel -->
+    <aside id="puzzle-panel" class="hidden">
+      <div class="inv-title">
+        <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" stroke="#ffd700" stroke-width="1.2" fill="none"/><path d="M4,6 L6,8 L9,4" stroke="#ffd700" stroke-width="1.2" fill="none"/></svg>
+        MISSIONS
+      </div>
+      <div id="mission-list"></div>
+    </aside>
+  </main>
+
+  <div id="toast"></div>
+  <div id="drag-ghost" class="ghost-block hidden"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
